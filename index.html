@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日一色 | 中国传统色</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f5f5f5;
+            --text-color: #333;
+            --accent-color: #333;
+            --paper-texture: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background-color: var(--bg-color);
+            background-image: var(--paper-texture);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 1s ease;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            width: 90%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            padding: 40px;
+            position: relative;
+        }
+
+        /* 布局：左侧色块/文物，右侧文字 */
+        @media (min-width: 768px) {
+            .container {
+                flex-direction: row;
+                padding: 60px;
+                height: 80vh;
+            }
+        }
+
+        /* 左侧视觉区域 */
+        .visual-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-right: 1px solid rgba(0,0,0,0.05);
+            padding-right: 20px;
+        }
+
+        .color-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            position: relative;
+            transition: background-color 1s ease;
+        }
+
+        /* 模拟文物插画区域 */
+        .artifact-frame {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            opacity: 0.9;
+            filter: sepia(20%);
+            display: none; /* 实际使用时可开启 */
+        }
+
+        .hex-code {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .rgb-code {
+            font-size: 0.9rem;
+            opacity: 0.5;
+            margin-top: 5px;
+        }
+
+        /* 右侧文字区域 */
+        .text-section {
+            flex: 1;
+            position: relative;
+            padding-left: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* 竖排诗词 */
+        .poem-container {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 1.5rem;
+            line-height: 2;
+            height: 300px;
+            align-self: flex-end; /* 靠右对齐 */
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .poem-author {
+            font-size: 0.9rem;
+            margin-top: 10px; /* 竖排时这是横向间距 */
+            opacity: 0.6;
+        }
+
+        .color-name-group {
+            text-align: left;
+        }
+
+        .color-name {
+            font-family: 'Ma Shan Zheng', cursive; /* 书法字体 */
+            font-size: 4rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            transition: color 1s ease;
+        }
+
+        .color-pinyin {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            opacity: 0.5;
+        }
+
+        .desc {
+            margin-top: 20px;
+            line-height: 1.8;
+            font-size: 0.95rem;
+            color: #555;
+            max-width: 400px;
+        }
+
+        .date-stamp {
+            position: absolute;
+            top: 0;
+            right: 0;
+            border: 1px solid #333;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            writing-mode: horizontal-tb;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 767px) {
+            .visual-section {
+                border-right: none;
+                border-bottom: 1px solid rgba(0,0,0,0.05);
+                padding-right: 0;
+                padding-bottom: 30px;
+                margin-bottom: 30px;
+            }
+            .text-section { padding-left: 0; }
+            .poem-container {
+                height: auto;
+                min-height: 200px;
+                align-self: center;
+            }
+            .color-name { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="date-stamp" id="dateStamp"></div>
+
+        <div class="visual-section">
+            <div class="color-circle" id="colorCircle"></div>
+            <div class="hex-code" id="hexCode">#000000</div>
+            <div class="rgb-code" id="rgbCode">RGB(0, 0, 0)</div>
+        </div>
+
+        <div class="text-section">
+            <div class="color-name-group">
+                <div class="color-name" id="colorName">颜色</div>
+                <div class="color-pinyin" id="colorPinyin">YAN SE</div>
+                <div class="desc" id="colorDesc">颜色描述载入中...</div>
+            </div>
+
+            <div class="poem-container">
+                <span id="poemContent">诗词载入中...</span>
+                <span class="poem-author" id="poemAuthor"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 颜色数据库 (可以无限扩充)
+        const colors = [
+            {
+                name: "天青",
+                pinyin: "Tian Qing",
+                hex: "#77969A",
+                rgb: "119, 150, 154",
+                poem: "雨过天青云破处，这般颜色做将来。",
+                author: "—— [宋] 赵佶",
+                desc: "传说中柴窑的颜色。如雨后初晴的蓝天，清淡含蓄，代表着宋代极简美学的巅峰。"
+            },
+            {
+                name: "胭脂",
+                pinyin: "Yan Zhi",
+                hex: "#9D2933",
+                rgb: "157, 41, 51",
+                poem: "棠梨叶落胭脂色，荞麦花开白雪香。",
+                author: "—— [宋] 王禹偁",
+                desc: "源于燕国名为“焉支”的植物。是古代女子妆容的颜色，浓郁华贵，带着生命的张力。"
+            },
+            {
+                name: "黛螺",
+                pinyin: "Dai Luo",
+                hex: "#4A4266",
+                rgb: "74, 66, 102",
+                poem: "螺黛亦沾衣，刺桐夹道花开。",
+                author: "—— [清] 黄景仁",
+                desc: "一种深青色的颜料，常用于画眉。色泽深邃如夜色中的远山，透着一种幽静的神秘感。"
+            },
+            {
+                name: "月白",
+                pinyin: "Yue Bai",
+                hex: "#D6ECF0",
+                rgb: "214, 236, 240",
+                poem: "月白风清良夜何，琴心三叠道初成。",
+                author: "—— 古曲",
+                desc: "名为白，实为淡蓝。仿佛月光洒在白色物体上泛出的冷冷蓝光，清冷而高雅。"
+            },
+            {
+                name: "朱砂",
+                pinyin: "Zhu Sha",
+                hex: "#FF4C00",
+                rgb: "255, 76, 0",
+                poem: "看朱成碧思纷纷，憔悴支离为忆君。",
+                author: "—— [唐] 武则天",
+                desc: "中国红的代表之一，取自辰砂。它是阳刚、正气与辟邪的象征，也是印泥的标准色。"
+            },
+             {
+                name: "竹月",
+                pinyin: "Zhu Yue",
+                hex: "#7F99BE",
+                rgb: "127, 153, 190",
+                poem: "竹月泛凉影，萱露在此夕。",
+                author: "—— [唐] 杜甫",
+                desc: "竹林间漏下的月光颜色，一种带着冷调的蓝色，幽静而深远。"
+            }
+        ];
+
+        // 2. 计算“今天是全年的第几天”，确保每天颜色固定
+        function getDayOfYear() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), 0, 0);
+            const diff = now - start;
+            const oneDay = 1000 * 60 * 60 * 24;
+            return Math.floor(diff / oneDay);
+        }
+
+        // 3. 渲染页面
+        function render() {
+            const dayIndex = getDayOfYear();
+            // 使用取模运算循环显示颜色，不用担心数组越界
+            const colorData = colors[dayIndex % colors.length];
+
+            // 设置CSS变量
+            document.documentElement.style.setProperty('--accent-color', colorData.hex);
+            
+            // 背景色设置为该颜色的极淡版本
+            document.body.style.backgroundColor = colorData.hex + '22'; // 22是透明度
+
+            // 填充内容
+            document.getElementById('colorName').textContent = colorData.name;
+            document.getElementById('colorPinyin').textContent = colorData.pinyin;
+            document.getElementById('hexCode').textContent = colorData.hex;
+            document.getElementById('rgbCode').textContent = `RGB(${colorData.rgb})`;
+            document.getElementById('colorDesc').textContent = colorData.desc;
+            document.getElementById('poemContent').textContent = colorData.poem;
+            document.getElementById('poemAuthor').textContent = colorData.author;
+
+            // 日期显示
+            const date = new Date();
+            const dateStr = `${date.getFullYear()} . ${date.getMonth() + 1} . ${date.getDate()}`;
+            document.getElementById('dateStamp').textContent = dateStr;
+        }
+
+        // 初始化
+        render();
+
+    </script>
+</body>
+</html>
